@@ -292,6 +292,17 @@ body[data-act="finale"] .scene-text.ai-line{color:var(--ai);}
 .dim{opacity:.65;font-size:14px;}
 .glitch{animation:gl .14s steps(2) infinite;}
 @keyframes gl{50%{transform:translate(1px,-1px);}}
+#guide-open,#guide-close{min-height:44px;padding:0 17px;border-radius:24px;background:#102e3de6;color:white;font:16px var(--head);cursor:pointer;border:1px solid #ffffffaa}
+#guide-open{position:absolute;right:14px;top:14px;z-index:3}
+#guide-open:hover,#guide-close:hover{background:#125568}
+#guide-dialog{margin:auto;width:min(960px,100vw - 24px);max-width:none;max-height:calc(100dvh - 24px);padding:14px;overflow:auto;border:0;border-radius:18px;background:#fff7e6;color:#242c32;box-sizing:border-box}
+#guide-dialog::backdrop{background:#071923cc}
+#guide-dialog header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font:22px var(--head)}
+#guide-video{width:100%;aspect-ratio:16/9;display:block;background:#101b35;border-radius:8px}
+#guide-dialog details{margin-top:12px;line-height:1.8}
+#guide-dialog summary{cursor:pointer;font-weight:bold}
+#guide-dialog ol{padding-left:24px}
+@media(max-height:540px){#title-screen{overflow-y:auto;justify-content:safe center;padding:68px 8px 12px}}
 </style>
 </head>
 <body data-act="1">
@@ -300,6 +311,7 @@ body[data-act="finale"] .scene-text.ai-line{color:var(--ai);}
 
     <!-- 타이틀 -->
     <div id="title-screen">
+      <button id="guide-open" type="button" aria-haspopup="dialog"><span aria-hidden="true">▶ </span>사용법 영상</button>
       <div class="title-inner">
         <div class="title-kicker">AI Survival Story</div>
         <h1>무인도에서 살아남기</h1>
@@ -364,6 +376,37 @@ body[data-act="finale"] .scene-text.ai-line{color:var(--ai);}
   </div>
 </div>
 
+<dialog id="guide-dialog" aria-labelledby="guide-title">
+  <header><span id="guide-title">사용법 영상</span><button id="guide-close" type="button">닫기</button></header>
+  <video id="guide-video" controls playsinline preload="none" poster="./guide/usage-poster.jpg" src="./guide/usage.mp4"></video>
+  <p hidden id="guide-error">영상을 불러오지 못했어요. 아래 ‘글로 보기’를 이용해 주세요.</p>
+  <details><summary>글로 보기</summary><ol>
+    <li>‘모험 시작하기’를 누르세요</li>
+    <li>지도에서 ‘해변’을 누르세요</li>
+    <li>‘모래에 박힌 금속 물체’를 누르세요</li>
+    <li>‘탭하여 계속’을 눌러 대화를 넘기세요</li>
+    <li>로봇에게 지어 줄 이름을 입력하세요</li>
+    <li>‘이 이름으로 정하기’를 누르세요</li>
+    <li>‘계속’을 눌러 지도로 돌아가세요</li>
+    <li>지도에서 다음 목표를 확인하세요</li>
+  </ol></details>
+</dialog>
+<script>
+(() => {
+  const dialog = document.getElementById('guide-dialog');
+  const video = document.getElementById('guide-video');
+  const error = document.getElementById('guide-error');
+  document.getElementById('guide-open').onclick = () => {
+    error.hidden = true;
+    if (video.error) video.load();
+    dialog.showModal();
+    video.play().catch(() => {});
+  };
+  document.getElementById('guide-close').onclick = () => dialog.close();
+  dialog.onclose = () => video.pause();
+  video.onerror = () => { error.hidden = false; };
+})();
+</script>
 <script>
 /* ============================================================
    이미지 설정
